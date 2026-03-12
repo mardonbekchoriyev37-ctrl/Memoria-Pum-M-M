@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Mind Match Pro</title>
+    <style>
+        body { 
+            background: #1a1a2e; color: white; display: flex; flex-direction: column; 
+            align-items: center; font-family: sans-serif; margin: 0; padding: 10px; 
+            height: 100vh; box-sizing: border-box; overflow: hidden;
+        }
+        h1 { color: #e94560; font-size: 20px; margin: 10px 0; }
+        
+        /* O'yin maydoni pastdan reklama oynasi uchun joy qoldiradi */
+        #game-grid { 
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; 
+            width: 100%; max-width: 400px; padding-bottom: 200px;
+        }
+        .card { aspect-ratio: 1 / 1; background: #0f3460; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 24px; transition: 0.3s; }
+        .card.open { background: #ecf0f1; color: #2c3e50; }
+        .card.matched { background: #27ae60; }
+        
+        /* Reklama oynasi ekranning eng pastiga yopishtirilgan */
+        #overlay { 
+            position: fixed; bottom: 0; left: 0; width: 100%; 
+            background: rgba(0,0,0,0.95); display: flex; flex-direction: column; 
+            justify-content: center; align-items: center; z-index: 999999; 
+            height: 180px; border-top: 3px solid #e94560;
+        }
+        .btn { padding: 15px 30px; background: #e94560; color: white; border: none; border-radius: 10px; cursor: pointer; font-size: 18px; width: 90%; max-width: 300px; }
+    </style>
+</head>
+<body>
+
+    <h1>MIND MATCH | Xatolar: <span id="errors">0</span>/3</h1>
+    <div id="game-grid"></div>
+
+    <div id="overlay">
+        <h2 id="msg-text">O'yinga tayyormisiz?</h2>
+        <button id="start-btn" class="btn" onclick="showAdFlow()">OK</button>
+    </div>
+
+    <script>
+        const allIcons = ['🍎', '🍌', '🍇', '🍉', '🍓', '🍒', '🍍', '🥝', '🥑', '🍋', '🍐', '🌽'];
+        let currentLevelIcons = ['🍎', '🍌', '🍇', '🍉'];
+        let errors = 0;
+        let flipped = [];
+        let canFlip = false;
+
+        function showAdFlow() {
+            const btn = document.getElementById('start-btn');
+            if (btn.innerText === "OK") {
+                if (typeof triggerAd === 'function') { triggerAd(); }
+                btn.innerText = "O'YINGA TAYYORMAN";
+            } else {
+                startLevel();
+            }
+        }
+
+        function startLevel() {
+            document.getElementById('overlay').style.display = 'none';
+            errors = 0;
+            document.getElementById('errors').innerText = errors;
+            const grid = document.getElementById('game-grid');
+            grid.innerHTML = '';
+            flipped = [];
+            
+            let cards = [...currentLevelIcons, ...currentLevelIcons].sort(() => Math.random() - 0.5);
+            cards.forEach(icon => {
+                const card = document.createElement('div');
+                card.className = 'card open';
+                card.innerText = icon;
+                card.dataset.icon = icon;
+                card.onclick = () => flipCard(card);
+                grid.appendChild(card);
+            });
+
+            setTimeout(() => {
+                document.querySelectorAll('.card').forEach(c => { c.classList.remove('open'); c.innerText = ''; });
+                canFlip = true;
+            }, 10000);
+        }
+
+        function flipCard(card) {
+            if (!canFlip || card.classList.contains('open') || flipped.length >= 2) return;
+            card.classList.add('open');
+            card.innerText = card.dataset.icon;
+            flipped.push(card);
+            if (flipped.length === 2) checkMatch();
+        }
+
+        function checkMatch() {
+            canFlip = false;
+            if (flipped[0].dataset.icon === flipped[1].dataset.icon) {
+                flipped.forEach(c => c.classList.add('matched'));
+                flipped = [];
+                canFlip = true;
+                if (document.querySelectorAll('.matched').length === currentLevelIcons.length * 2) {
+                    if (currentLevelIcons.length < allIcons.length) currentLevelIcons.push(allIcons[currentLevelIcons.length]);
+                    endGame("TABRIKLAYMIZ! KEYINGI DARAJA.");
+                }
+            } else {
+                errors++;
+                document.getElementById('errors').innerText = errors;
+                if (errors >= 3) {
+                    endGame("XATOLAR KO'PAYDI! O'YIN TUGADI.");
+                } else {
+                    setTimeout(() => {
+                        flipped.forEach(c => { c.classList.remove('open'); c.innerText = ''; });
+                        flipped = [];
+                        canFlip = true;
+                    }, 800);
+                }
+            }
+        }
+
+        function endGame(text) {
+            document.getElementById('msg-text').innerText = text;
+            document.getElementById('start-btn').innerText = "OK";
+            document.getElementById('overlay').style.display = 'flex';
+        }
+    </script>
+    
+    
+    <script src="https://pl28894036.effectivegatecpm.com/41/67/ae/4167aeff09763fb312f2539017fb429c.js"></script>
+</body>
+</html>
